@@ -64,13 +64,16 @@ class Employee(models.Model):
 
     def _get_funcion_desempenia(self):
         env_contratos = self.env['ing.contratos.contratos']
-        locacion_servicio = env_contratos.search(
-            [('tipo_contrato_id.name', '=', 'locacion'), ('employee_id', '=', self.id)], limit=1)
-
-        if locacion_servicio:
-            self.funcion = locacion_servicio.funcion_desarrolla
-        else:
-            self.funcion = ''
+        
+        for rec in self:
+            locacion_servicio = env_contratos.search([
+                ('tipo_contrato_id.name', '=', 'locacion'),
+                ('employee_id', '=', rec.id)], limit=1
+            )
+            if locacion_servicio:
+                rec.funcion = locacion_servicio.funcion_desarrolla
+            else:
+                rec.funcion = ''
 
     def get_contrato(self):
         contratos = self.env['ing.contratos.contratos'].get_contratos_employee(self.id)
