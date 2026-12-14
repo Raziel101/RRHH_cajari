@@ -483,8 +483,8 @@ class FormGeneral(models.Model):
                                                                          message_type='comment', partner_ids=[],
                                                                          subtype_xmlid='mail.mt_comment')
 
-    """"@api.model
-    def _generate_activity_by_date_reentry(self):
+    @api.model
+    def _generate_activity_by_date_reentry2(self):
         today = date.today()
         one_year_ago = today - timedelta(days=366)
         seven_days = today + timedelta(days=7)
@@ -533,4 +533,4 @@ class FormGeneral(models.Model):
                 message_type='comment',
                 partner_ids=[],
                 subtype_xmlid='mail.mt_comment'
-            )"""
+            )
