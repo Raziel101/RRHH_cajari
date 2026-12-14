@@ -490,7 +490,6 @@ class FormGeneral(models.Model):
         seven_days = today + timedelta(days=7)
 
         # PRIMERA BÚSQUEDA:
-        # Licencias no remuneradas confirmadas con hasta 367 días de antigüedad.
         lics = self.search([
             ('tipo_lic_id', '=', self.env.ref(
                 'ing_licencias.lic_no_remunerada'
@@ -500,8 +499,6 @@ class FormGeneral(models.Model):
         ])
 
         # SEGUNDA BÚSQUEDA:
-        # De las licencias anteriores, seleccionar las que tienen
-        # fecha de reingreso entre hoy y los próximos 7 días.
         l_aux = lics.filtered(
             lambda l: l.fecha_reingreso
                       and today <= l.fecha_reingreso <= seven_days
