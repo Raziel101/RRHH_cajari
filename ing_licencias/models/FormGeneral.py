@@ -459,11 +459,11 @@ class FormGeneral(models.Model):
     @api.model
     def _generate_activity_by_date_reentry(self):
         today = date.today()
-        one_year_ago = today - timedelta(days=366)
+        one_year_ago_2 = today - timedelta(days=366)
 
 
         lics = self.search([('tipo_lic_id','=',self.env.ref('ing_licencias.lic_no_remunerada').id),
-                            ('state','=','confirmada'), ('fecha_inicio', '>=', one_year_ago),('fecha_reingreso', '>=', today),('fecha_reingreso', '<=', today + timedelta(days=7)),])
+                            ('state','=','confirmada'), ('fecha_inicio', '>=', one_year_ago_2),('fecha_reingreso', '>=' ,today),('fecha_reingreso', '<=', today + timedelta(days=7)),])
 
         l_aux = []
         for l in lics:
@@ -482,3 +482,58 @@ class FormGeneral(models.Model):
             self.env['mail.channel'].browse(ref_channel.id).message_post(attachment_ids=[], body=body, channel_ids=[],
                                                                          message_type='comment', partner_ids=[],
                                                                          subtype_xmlid='mail.mt_comment')
+
+    """"@api.model
+    def _generate_activity_by_date_reentry(self):
+        today = date.today()
+        one_year_ago = today - timedelta(days=366)
+        seven_days = today + timedelta(days=7)
+
+        # PRIMERA BÚSQUEDA:
+        # Licencias no remuneradas confirmadas con hasta 367 días de antigüedad.
+        lics = self.search([
+            ('tipo_lic_id', '=', self.env.ref(
+                'ing_licencias.lic_no_remunerada'
+            ).id),
+            ('state', '=', 'confirmada'),
+            ('fecha_inicio', '>=', one_year_ago),
+        ])
+
+        # SEGUNDA BÚSQUEDA:
+        # De las licencias anteriores, seleccionar las que tienen
+        # fecha de reingreso entre hoy y los próximos 7 días.
+        l_aux = lics.filtered(
+            lambda l: l.fecha_reingreso
+                      and today <= l.fecha_reingreso <= seven_days
+        )
+
+        base_url = self.env['ir.config_parameter'].sudo().get_param(
+            'web.base.url'
+        )
+
+        ref_channel = self.env.ref(
+            "ing_licencias.ing_channel_lic_no_remunerada"
+        )
+
+        channel = f'''<a href="{base_url}/web#model=mail.channel&amp;id={ref_channel.id}"
+            class="o_channel_redirect"
+            data-oe-id="{ref_channel.id}"
+            data-oe-model="mail.channel"
+            target="_blank">#{ref_channel.name}</a>'''
+
+        for lic in l_aux:
+            body = f'''{channel} Aviso de Reingreso. Se le comunica que El/La Sr./Sra.
+            <strong>{lic.base_form_id.employee_id.name}</strong>
+            tiene fecha de reingreso para el día
+            <strong>{lic.fecha_reingreso.strftime("%d/%m/%Y")}</strong>
+            conforme a la Lic. No Remunerada creada el
+            {lic.create_date.strftime("%d/%m/%Y")}'''
+
+            self.env['mail.channel'].browse(ref_channel.id).message_post(
+                attachment_ids=[],
+                body=body,
+                channel_ids=[],
+                message_type='comment',
+                partner_ids=[],
+                subtype_xmlid='mail.mt_comment'
+            )"""
